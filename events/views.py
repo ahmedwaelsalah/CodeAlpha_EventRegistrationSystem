@@ -7,6 +7,24 @@ from .serializers import EventSerializer, RegistrationSerializer
 
 
 @api_view(["GET"])
+def api_overview(request):
+    return Response(
+        {
+            "project": "CodeAlpha Event Registration System",
+            "description": "A backend API for managing events and event registrations.",
+            "status": "running",
+            "endpoints": {
+                "health": "/api/health/",
+                "events": "/api/events/",
+                "registrations": "/api/registrations/",
+                "admin": "/admin/",
+            },
+            "admin_panel_url": "/admin/",
+        }
+    )
+
+
+@api_view(["GET"])
 def health_check(request):
     return Response({"status": "ok"})
 

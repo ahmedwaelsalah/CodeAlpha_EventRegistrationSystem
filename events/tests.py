@@ -23,6 +23,17 @@ def event():
 
 
 @pytest.mark.django_db
+def test_api_overview_endpoint(api_client):
+    response = api_client.get("/")
+
+    assert response.status_code == 200
+    assert response.data["project"] == "CodeAlpha Event Registration System"
+    assert response.data["status"] == "running"
+    assert response.data["endpoints"]["health"] == "/api/health/"
+    assert response.data["endpoints"]["admin"] == "/admin/"
+
+
+@pytest.mark.django_db
 def test_health_endpoint(api_client):
     response = api_client.get("/api/health/")
 

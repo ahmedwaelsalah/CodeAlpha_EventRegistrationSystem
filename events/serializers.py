@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from .models import Event, Registration
@@ -43,21 +44,15 @@ class RegistrationSerializer(serializers.ModelSerializer):
         if not event or not email:
             return attrs
 
-        has_active_registration = Registration.objects.filter(
+        registration = Registration(
             event=event,
-            email__iexact=email,
+            full_name=attrs.get("full_name", ""),
+            email=attrs["email"],
             status=Registration.ACTIVE,
-        ).exists()
-        if has_active_registration:
-            raise serializers.ValidationError(
-                {"email": "This email already has an active registration for this event."}
-            )
-
-        active_registration_count = Registration.objects.filter(
-            event=event,
-            status=Registration.ACTIVE,
-        ).count()
-        if active_registration_count >= event.capacity:
-            raise serializers.ValidationError({"event": "This event is full."})
+        )
+        try:
+            registration.clean()
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(error.message_dict)
 
         return attrs

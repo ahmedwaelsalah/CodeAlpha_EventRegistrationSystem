@@ -17,7 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
+from events.views import api_overview
+
 urlpatterns = [
+    path('', api_overview, name='api-overview'),
     path('admin/', admin.site.urls),
     path('api/', include('events.urls')),
 ]

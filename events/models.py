@@ -1,6 +1,7 @@
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
-from django.core.validators import MinValueValidator
 
 
 class Event(models.Model):
@@ -54,3 +55,35 @@ class Registration(models.Model):
 
     def __str__(self):
         return f"{self.full_name} - {self.event.title}"
+
+    def clean(self):
+        errors = {}
+
+        if self.email:
+            self.email = self.email.lower()
+
+        if self.status != self.ACTIVE or not self.event_id or not self.email:
+            return
+
+        duplicate_registrations = Registration.objects.filter(
+            event_id=self.event_id,
+            email__iexact=self.email,
+            status=self.ACTIVE,
+        )
+        active_registrations = Registration.objects.filter(
+            event_id=self.event_id,
+            status=self.ACTIVE,
+        )
+
+        if self.pk:
+            duplicate_registrations = duplicate_registrations.exclude(pk=self.pk)
+            active_registrations = active_registrations.exclude(pk=self.pk)
+
+        if duplicate_registrations.exists():
+            errors["email"] = "This email already has an active registration for this event."
+
+        if active_registrations.count() >= self.event.capacity:
+            errors["event"] = "This event is full."
+
+        if errors:
+            raise ValidationError(errors)
