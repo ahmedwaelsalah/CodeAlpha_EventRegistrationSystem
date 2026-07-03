@@ -1,5 +1,6 @@
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import api_view
+from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 
 from .models import Event, Registration
@@ -32,6 +33,7 @@ def health_check(request):
 class EventViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Event.objects.all()
     serializer_class = EventSerializer
+    permission_classes = [AllowAny]
 
 
 class RegistrationViewSet(
@@ -43,6 +45,14 @@ class RegistrationViewSet(
 ):
     queryset = Registration.objects.select_related("event").all()
     serializer_class = RegistrationSerializer
+
+    def get_permissions(self):
+        if self.action == "create":
+            permission_classes = [AllowAny]
+        else:
+            permission_classes = [IsAdminUser]
+
+        return [permission() for permission in permission_classes]
 
     def destroy(self, request, *args, **kwargs):
         registration = self.get_object()

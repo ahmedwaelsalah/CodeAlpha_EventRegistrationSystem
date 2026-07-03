@@ -19,6 +19,10 @@ class Event(models.Model):
     def __str__(self):
         return self.title
 
+    def clean(self):
+        if self.start_time and self.end_time and self.end_time <= self.start_time:
+            raise ValidationError({"end_time": "End time must be after start time."})
+
 
 class Registration(models.Model):
     ACTIVE = "active"

@@ -14,10 +14,17 @@ A beginner-friendly Django backend API for managing events and attendee registra
 
 ## Setup
 
-Use the existing virtual environment in this folder.
+Create and activate a virtual environment:
 
 ```bash
+python -m venv .venv
 source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
 ```
 
 Apply database migrations:
@@ -53,18 +60,20 @@ pytest
 | GET | `/api/health/` | Check that the API is running |
 | GET | `/api/events/` | List events |
 | GET | `/api/events/<id>/` | Get event details |
-| POST | `/api/registrations/` | Register for an event |
-| GET | `/api/registrations/` | List registrations |
-| GET | `/api/registrations/<id>/` | Get registration details |
-| DELETE | `/api/registrations/<id>/` | Cancel a registration |
+| POST | `/api/registrations/` | Public registration for an event |
+| GET | `/api/registrations/` | List registrations (staff/admin only) |
+| GET | `/api/registrations/<id>/` | Get registration details (staff/admin only) |
+| DELETE | `/api/registrations/<id>/` | Cancel a registration (staff/admin only) |
 
 ## Registration Rules
 
 - `full_name`, `email`, and `event` are required.
 - The event must exist.
+- Event `end_time` must be after `start_time`.
 - The same email cannot have more than one active registration for the same event.
 - Registration is blocked when the event capacity is full.
 - Deleting a registration changes its status to `cancelled`; it does not remove the row from the database.
+- Registration creation is public. Listing, viewing, and cancelling registrations require a staff/admin user.
 
 ## Sample Curl Commands
 
@@ -100,19 +109,19 @@ curl -X POST http://127.0.0.1:8000/api/registrations/ \
   -d '{"event": 1, "full_name": "Mona Ali", "email": "mona@example.com"}'
 ```
 
-List registrations:
+List registrations (requires staff/admin authentication):
 
 ```bash
 curl http://127.0.0.1:8000/api/registrations/
 ```
 
-Get one registration:
+Get one registration (requires staff/admin authentication):
 
 ```bash
 curl http://127.0.0.1:8000/api/registrations/1/
 ```
 
-Cancel a registration:
+Cancel a registration (requires staff/admin authentication):
 
 ```bash
 curl -X DELETE http://127.0.0.1:8000/api/registrations/1/
